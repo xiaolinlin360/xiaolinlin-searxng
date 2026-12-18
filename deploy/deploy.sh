@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-compose=(sudo -n docker compose -p xiaolinlin-searxng)
+# Compose tracks image and environment changes. Include the bind-mounted config too.
+config_hash=$(git rev-parse HEAD:config)
+compose=(sudo -n SEARXNG_CONFIG_HASH="$config_hash" docker compose -p xiaolinlin-searxng)
 "${compose[@]}" config --quiet
-"${compose[@]}" up -d redis
-# A change to bind-mounted settings does not trigger a Compose restart.
-"${compose[@]}" up -d --no-deps --force-recreate searxng
+"${compose[@]}" up -d
 curl -fsS --retry 15 --retry-all-errors --retry-delay 2 --max-time 5 \
   http://127.0.0.1:4000/healthz | grep -qx OK
 

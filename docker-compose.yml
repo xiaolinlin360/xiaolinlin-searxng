@@ -5,6 +5,8 @@ services:
       - ./config:/etc/searxng:rw
     ports:
       - "127.0.0.1:4000:8080"
+    labels:
+      xyz.xiaolinlin.searxng.config: "${SEARXNG_CONFIG_HASH:-local}"
     environment:
       SEARXNG_SECRET: "${SEARXNG_SECRET:?Set SEARXNG_SECRET in .env}"
       SEARXNG_BASE_URL: "${SEARXNG_BASE_URL:-http://localhost:4000/}"

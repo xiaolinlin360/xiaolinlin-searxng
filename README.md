@@ -33,5 +33,5 @@ docker compose up -d
 - GitHub Actions 的仓库 Secrets 为 `SSH_HOST`、`SSH_USERNAME`、`SSH_KEY` 和 `SSH_KNOWN_HOSTS`。SSH 使用专用密钥并验证服务器主机公钥。
 - 服务器的 `authorized_keys` 用 `restrict,command="..."` 限制该密钥只运行 `~/.ssh/xsearxng-update`。此文件是 [update.sh](deploy/update.sh) 的独立副本。更新入口脚本需由管理员单独审核安装。服务器从公开仓库拉取 main，无需 GitHub 私钥。
 - 服务器的 `.env` 单独生成，权限为 600，含随机 `SEARXNG_SECRET` 和 `SEARXNG_BASE_URL=https://xsearxng.xiaolinlin.xyz/`。密钥不纳入 Git。
-- [部署脚本](deploy/deploy.sh) 使用 Docker Compose 启动 Valkey 并重建 SearXNG。服务只在宿主机的 `127.0.0.1:4000` 监听。发布时可能有几秒不可用。
+- [部署脚本](deploy/deploy.sh) 使用 Docker Compose 管理 Valkey 和 SearXNG。服务只在宿主机的 `127.0.0.1:4000` 监听。通过容器标签跟踪 `config/` 的 Git 内容哈希，仅更新文档不会重启服务。修改服务配置、镜像或环境变量可能导致几秒中断。
 - [Nginx 站点](deploy/nginx.conf) 复用服务器已有的 Cloudflare 源站证书。配置变化时先执行 `nginx -t`，通过后重载。源站与公网均检查 `/healthz`。健康检查不保证上游搜索引擎可用。
