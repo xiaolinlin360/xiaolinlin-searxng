@@ -34,3 +34,5 @@ jobs:
             -o ConnectTimeout=15 -o ServerAliveInterval=20 \
             "$SSH_USERNAME@$SSH_HOST" "$GITHUB_SHA"
           curl -fsS --retry 3 --max-time 15 https://xsearxng.xiaolinlin.xyz/healthz | grep -qx OK
+          curl -fsS --retry 2 --max-time 15 https://xsearxng.xiaolinlin.xyz/config |
+            jq -e 'any(.engines[]; .name == "360 search" and .enabled == true)' >/dev/null

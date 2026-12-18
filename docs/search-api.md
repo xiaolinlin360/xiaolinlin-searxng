@@ -48,4 +48,3 @@ export async function web_search(q) {
 - 可访问 [本机配置](http://localhost:4000/config) 查看引擎名称和能力。本机 `360 search` 支持翻页，未提供时间过滤或安全搜索。使用该引擎时省略 `time_range` 和 `safesearch`。
 
 参考 [SearXNG Search API](https://docs.searxng.org/dev/search_api.html) 和 [Apifox 导入 OpenAPI](https://docs.apifox.com/import-openapi-swagger)。此处示例按本机 2025.2.20+28d1240fc 版本验证。
-
