@@ -1,0 +1,39 @@
+services:
+  searxng:
+    image: registry.cn-hangzhou.aliyuncs.com/dockerhub_mirror/searxng:2025.2.20-28d1240fc
+    volumes:
+      - ./config:/etc/searxng:rw
+    ports:
+      - "127.0.0.1:4000:8080"
+    environment:
+      SEARXNG_SECRET: "${SEARXNG_SECRET:?Set SEARXNG_SECRET in .env}"
+      SEARXNG_BASE_URL: "${SEARXNG_BASE_URL:-http://localhost:4000/}"
+      SEARXNG_REDIS_URL: "redis://redis:6379/0"
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"
+  redis:
+    # valkey 是 Redis 的开源分支，沿用更宽松的 BSD 3-Clause 协议。
+    image: docker.io/valkey/valkey:8-alpine
+    # 表示每 30 秒如果有至少 1 个键发生变化，就将数据持久化到磁盘。只记录警告及以上级别的日志。
+    command: valkey-server --save 30 1 --loglevel warning
+    restart: unless-stopped
+    volumes:
+      - valkey:/data
+    cap_drop:
+      - ALL # 移除容器的所有特权
+    cap_add:
+      - SETGID # 允许容器设置组 ID
+      - SETUID # 允许容器设置用户 ID
+      - DAC_OVERRIDE # 允许容器绕过文件系统的 DAC 权限检查
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "1m"
+        max-file: "1"
+
+volumes:
+  valkey:

@@ -1,0 +1,348 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SearXNG 联网搜索",
+    "version": "1.0.0",
+    "description": "适配本地 2025.2.20+28d1240fc 实例的 JSON 调用。优先使用 GET，POST 是同一搜索的表单形式。"
+  },
+  "externalDocs": {
+    "url": "https://docs.searxng.org/dev/search_api.html"
+  },
+  "servers": [
+    {
+      "url": "https://xsearxng.xiaolinlin.xyz",
+      "description": "线上服务"
+    },
+    {
+      "url": "http://localhost:4000",
+      "description": "本地开发"
+    }
+  ],
+  "paths": {
+    "/search": {
+      "get": {
+        "summary": "搜索网页并返回 JSON",
+        "operationId": "web_search",
+        "description": "在 Apifox 的 Params 填写 q 和 format=json。可选填 engines=360 search。首次测试请取消勾选其他可选参数。",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "搜索关键词，会转发至所选外部引擎。",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "example": "疯狂星期四蛋挞多少钱"
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "description": "AI 调用时固定为 json。省略时通常返回 HTML。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            },
+            "example": "json"
+          },
+          {
+            "name": "engines",
+            "in": "query",
+            "required": false,
+            "description": "引擎名称，多个名称用英文逗号分隔。留空时请删除该参数，使用默认引擎。",
+            "schema": {
+              "type": "string"
+            },
+            "example": "360 search"
+          },
+          {
+            "name": "pageno",
+            "in": "query",
+            "required": false,
+            "description": "页码，从 1 开始。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            },
+            "example": 1
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "description": "语言偏好，例如 auto 或 zh-CN。具体支持取决于引擎。",
+            "schema": {
+              "type": "string"
+            },
+            "example": "auto"
+          },
+          {
+            "name": "categories",
+            "in": "query",
+            "required": false,
+            "description": "搜索分类，如 general、images、news。示例只需指定 engines 或 categories 其中一个。",
+            "schema": {
+              "type": "string"
+            },
+            "example": "general"
+          },
+          {
+            "name": "time_range",
+            "in": "query",
+            "required": false,
+            "description": "只适用于支持时间筛选的引擎。使用本地 360 search 时请删除此参数。",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "day",
+                "month",
+                "year"
+              ]
+            }
+          },
+          {
+            "name": "safesearch",
+            "in": "query",
+            "required": false,
+            "description": "0 关闭，1 适中，2 严格。仅部分引擎支持，本地 360 search 不支持。",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                0,
+                1,
+                2
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "读取 results 数组判断是否有结果。部分上游可能失败。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "缺少关键词或参数无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "No query"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "所请求的输出格式未启用或请求被拒绝。"
+          }
+        }
+      },
+      "post": {
+        "summary": "通过表单搜索网页",
+        "operationId": "web_search_form",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "q",
+                  "format"
+                ],
+                "properties": {
+                  "q": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "搜索关键词，会转发至所选外部引擎。",
+                    "example": "疯狂星期四蛋挞多少钱"
+                  },
+                  "format": {
+                    "type": "string",
+                    "enum": [
+                      "json"
+                    ],
+                    "description": "AI 调用时固定为 json。省略时通常返回 HTML。",
+                    "example": "json"
+                  },
+                  "engines": {
+                    "type": "string",
+                    "description": "引擎名称，多个名称用英文逗号分隔。留空时请删除该参数，使用默认引擎。",
+                    "example": "360 search"
+                  },
+                  "pageno": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 1,
+                    "description": "页码，从 1 开始。",
+                    "example": 1
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "语言偏好，例如 auto 或 zh-CN。具体支持取决于引擎。",
+                    "example": "auto"
+                  },
+                  "categories": {
+                    "type": "string",
+                    "description": "搜索分类，如 general、images、news。示例只需指定 engines 或 categories 其中一个。",
+                    "example": "general"
+                  },
+                  "time_range": {
+                    "type": "string",
+                    "enum": [
+                      "day",
+                      "month",
+                      "year"
+                    ],
+                    "description": "只适用于支持时间筛选的引擎。使用本地 360 search 时请删除此参数。"
+                  },
+                  "safesearch": {
+                    "type": "integer",
+                    "enum": [
+                      0,
+                      1,
+                      2
+                    ],
+                    "description": "0 关闭，1 适中，2 严格。仅部分引擎支持，本地 360 search 不支持。"
+                  }
+                }
+              },
+              "example": {
+                "q": "疯狂星期四蛋挞多少钱",
+                "format": "json",
+                "engines": "360 search"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "读取 results 数组判断是否有结果。部分上游可能失败。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "缺少关键词或参数无效。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "error": "No query"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "所请求的输出格式未启用或请求被拒绝。"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SearchResponse": {
+        "type": "object",
+        "required": [
+          "query",
+          "results"
+        ],
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "number_of_results": {
+            "type": "integer",
+            "description": "上游估计总数，可能为 0。当前页条数请用 results.length。"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchResult"
+            }
+          },
+          "unresponsive_engines": {
+            "type": "array",
+            "description": "各项通常为 [引擎名, 错误说明]。",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "SearchResult": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "网页标题"
+          },
+          "url": {
+            "type": "string",
+            "description": "结果链接"
+          },
+          "content": {
+            "type": "string",
+            "nullable": true,
+            "description": "搜索摘要，可能为空。"
+          },
+          "engine": {
+            "type": "string",
+            "description": "来源引擎"
+          },
+          "engines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "score": {
+            "type": "number",
+            "description": "排序分值"
+          },
+          "category": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
